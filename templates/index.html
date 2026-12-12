@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Classroom Computer Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">LINUX LAB MONITORING SYSTEM</p>
+      <h1>Smart Classroom Computer Manager</h1>
+      <p class="subtitle">Centralized computer health and availability dashboard</p>
+    </div>
+    <div class="live-indicator"><span></span> Auto-refresh enabled</div>
+  </header>
+
+  <main class="container">
+    <section class="summary-grid">
+      <article class="summary-card"><p>Total computers</p><strong id="totalCount">0</strong></article>
+      <article class="summary-card"><p>Online</p><strong id="onlineCount" class="green">0</strong></article>
+      <article class="summary-card"><p>Offline</p><strong id="offlineCount" class="red">0</strong></article>
+      <article class="summary-card"><p>Active alerts</p><strong id="alertCount">0</strong></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><h2>Registered computers</h2><p>Latest received system statistics</p></div>
+        <button class="secondary-btn" onclick="loadDashboard()">Refresh now</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Computer</th><th>Status</th><th>Users</th><th>CPU</th><th>RAM</th>
+              <th>Disk</th><th>Uptime</th><th>Last heartbeat</th>
+            </tr>
+          </thead>
+          <tbody id="computerRows">
+            <tr><td colspan="8" class="empty">Waiting for client agents...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-column">
+      <section class="panel">
+        <div class="section-heading">
+          <div><h2>Alert thresholds</h2><p>Generate alerts when usage reaches these values</p></div>
+        </div>
+        <form id="thresholdForm" class="threshold-form">
+          <label>CPU threshold (%)<input type="number" id="cpuThreshold" min="1" max="100" required></label>
+          <label>RAM threshold (%)<input type="number" id="ramThreshold" min="1" max="100" required></label>
+          <label>Disk threshold (%)<input type="number" id="diskThreshold" min="1" max="100" required></label>
+          <button type="submit">Save thresholds</button>
+        </form>
+        <p id="thresholdMessage" class="message"></p>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div><h2>Recent alerts</h2><p>Latest threshold notifications</p></div>
+        </div>
+        <div id="alertList" class="alert-list"><p class="empty">No alerts yet.</p></div>
+      </section>
+    </section>
+
+    <section class="two-column">
+      <section class="panel">
+        <div class="section-heading">
+          <div><h2>Active user sessions</h2><p>Users logged in on ONLINE computers (like the Linux <code>who</code> command)</p></div>
+        </div>
+        <div class="table-wrap small-table">
+          <table>
+            <thead><tr><th>Computer</th><th>User</th><th>Terminal</th><th>Since</th></tr></thead>
+            <tbody id="sessionRows"><tr><td colspan="4" class="empty">No active sessions.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div><h2>Top processes</h2><p>Highest CPU usage (like the Linux <code>top</code> command)</p></div>
+          <div class="history-controls">
+            <select id="processComputer"></select>
+          </div>
+        </div>
+        <div class="table-wrap small-table">
+          <table>
+            <thead><tr><th>PID</th><th>Process</th><th>User</th><th>State</th><th>CPU</th><th>RAM</th></tr></thead>
+            <tbody id="processRows"><tr><td colspan="6" class="empty">Select a computer.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Operating system details</h2>
+          <p>Read from the Linux <code>/proc</code> file system &middot; computer selected in "Top processes": <strong id="osComputerName">none</strong></p>
+        </div>
+      </div>
+      <div id="osInfo" class="os-grid"><p class="empty">Select a computer. Details appear only for Linux computers.</p></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><h2>Laboratory usage report</h2><p>Summary of each computer, calculated from the monitoring history</p></div>
+        <div class="history-controls">
+          <button class="secondary-btn" onclick="loadReport()">Refresh report</button>
+          <a class="btn-link" href="/api/report.csv">Download CSV</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Computer</th><th>Status</th><th>Samples</th><th>Active time (approx.)</th><th>Avg CPU</th><th>Max CPU</th><th>Avg RAM</th><th>Max RAM</th><th>Alerts</th></tr></thead>
+          <tbody id="reportRows"><tr><td colspan="9" class="empty">No report data yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><h2>Monitoring history</h2><p>Previously collected records</p></div>
+        <div class="history-controls">
+          <select id="historyComputer"><option value="">All computers</option></select>
+          <button class="secondary-btn" onclick="loadHistory()">Load history</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Computer ID</th><th>CPU</th><th>RAM</th><th>Disk</th><th>Uptime</th></tr></thead>
+          <tbody id="historyRows"><tr><td colspan="6" class="empty">No history loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Prototype for authorized university laboratory monitoring · Data is refreshed every 5 seconds</footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
